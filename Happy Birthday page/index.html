@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Magical Birthday Cake ✨</title>
+    <style>
+        /* Modern, clean, and friendly fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --bg-start: #fef9e7;
+            --bg-end: #fad0c4;
+            --primary: #ff758c;
+            --secondary: #ff9a9e;
+            --text-dark: #4a4a4a;
+            --wish-color: #d63384;
+            --cake-bottom: #ffb7b2;
+            --cake-mid: #ffdac1;
+            --cake-top: #e2f0cb;
+            --icing: #ffffff;
+            --gold: #ffd700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            color: var(--text-dark);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* Vignette for focus */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 60%, rgba(250, 208, 196, 0.3) 100%);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Background Bokeh */
+        #stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bokeh {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+            filter: blur(4px);
+            animation: float-up var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) scale(1); opacity: 0.2; }
+            50% { transform: translateY(-30px) scale(1.2); opacity: 0.5; }
+            100% { transform: translateY(-60px) scale(1); opacity: 0.2; }
+        }
+
+        /* Initial Gift Box */
+        #gift-container {
+            z-index: 200;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 20px;
+        }
+
+        .gift-box {
+            font-size: clamp(80px, 15vw, 110px);
+            filter: drop-shadow(0 15px 25px rgba(255, 117, 140, 0.4));
+            animation: bounce 3s infinite ease-in-out;
+        }
+
+        .instruction {
+            margin-top: 25px;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            color: var(--wish-color);
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            animation: pulse 2s infinite;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.5);
+        }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-35px) rotate(5deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+
+        /* Main Scene */
+        #main-scene {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: row; /* Default side-by-side */
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #message-overlay {
+            width: 45%;
+            pointer-events: none;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 5%;
+        }
+
+        .wish-card {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.4rem, 4vw, 2.6rem);
+            color: var(--wish-color);
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.8);
+        }
+
+        .wish-card.active { opacity: 1; transform: translateX(0); }
+
+        /* --- Birthday Cake Section --- */
+        #cake-outer-wrapper {
+            width: 55%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        #cake-container {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            margin-bottom: 10vh;
+        }
+
+        .cake-layer {
+            position: relative;
+            width: 100%;
+            border-radius: 15px 15px 0 0;
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        .cake-layer.visible { opacity: 1; transform: translateY(0); }
+
+        .layer-bottom { height: 110px; width: 300px; background: var(--cake-bottom); z-index: 1; }
+        .layer-mid { height: 90px; width: 220px; background: var(--cake-mid); z-index: 2; margin-top: -5px; }
+        .layer-top { height: 70px; width: 140px; background: var(--cake-top); z-index: 3; margin-top: -5px; }
+
+        .icing {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 25px;
+            background: var(--icing);
+            border-radius: 15px 15px 0 0;
+        }
+        .icing::after {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background-image: radial-gradient(circle at 15% 0, var(--icing) 18px, transparent 19px),
+                              radial-gradient(circle at 50% 0, var(--icing) 22px, transparent 23px),
+                              radial-gradient(circle at 85% 0, var(--icing) 18px, transparent 19px);
+        }
+
+        #candle {
+            width: 14px;
+            height: 48px;
+            background: #fff;
+            position: relative;
+            margin-top: -2px;
+            opacity: 0;
+            transition: opacity 1.5s;
+            z-index: 4;
+            border-radius: 4px;
+            background: linear-gradient(to right, #f0f0f0, #fff, #f0f0f0);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        #candle.visible { opacity: 1; }
+
+        .flame {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 24px;
+            background: #ff9d00;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 20px #ff9d00, 0 0 8px #fff, 0 0 30px rgba(255, 157, 0, 0.4);
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            from { transform: translateX(-50%) scale(1) rotate(-1deg); opacity: 0.8; }
+            to { transform: translateX(-50%) scale(1.2) rotate(1deg); opacity: 1; }
+        }
+
+        /* Particles & Elements */
+        .butterfly { 
+            position: absolute; 
+            width: 12px; height: 12px; 
+            background: var(--primary); 
+            border-radius: 50%; 
+            z-index: 15; 
+            animation: flutter 8s infinite linear; 
+        }
+        .butterfly::before, .butterfly::after { 
+            content: ''; position: absolute; width: 15px; height: 15px; 
+            background: var(--secondary); border-radius: 50% 50% 0 50%; 
+            top: -8px; left: -13px; animation: wingLeft 0.2s infinite alternate; 
+        }
+        .butterfly::after { border-radius: 50% 50% 50% 0; left: 11px; animation: wingRight 0.2s infinite alternate; }
+        @keyframes wingLeft { from { transform: rotateY(0deg); } to { transform: rotateY(75deg); } }
+        @keyframes wingRight { from { transform: rotateY(0deg); } to { transform: rotateY(-75deg); } }
+        @keyframes flutter { 
+            0% { transform: translate(0,0) rotate(0); } 
+            25% { transform: translate(12vw, -10vh) rotate(10deg); } 
+            50% { transform: translate(-8vw, -20vh) rotate(-10deg); } 
+            75% { transform: translate(6vw, -30vh) rotate(5deg); }
+            100% { transform: translate(0,0) rotate(0); } 
+        }
+
+        .moving-heart, .music-note {
+            position: absolute;
+            bottom: -60px;
+            z-index: 8;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: driftUp var(--d) linear forwards;
+        }
+
+        .glitter {
+            position: absolute;
+            width: 6px; height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 300;
+            animation: glitterFade 1s forwards;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        @keyframes glitterFade {
+            0% { transform: scale(1) translateY(0); opacity: 1; }
+            100% { transform: scale(0) translateY(20px); opacity: 0; }
+        }
+
+        @keyframes driftUp {
+            0% { transform: translateY(0) translateX(0) rotate(0); opacity: 0; }
+            15% { opacity: 0.8; }
+            85% { opacity: 0.8; }
+            100% { transform: translateY(-115vh) translateX(var(--x)) rotate(var(--r)); opacity: 0; }
+        }
+
+        .balloon { 
+            position: absolute; bottom: -130px; 
+            width: 40px; height: 50px; 
+            border-radius: 50%; z-index: 7; 
+            animation: floatBalloon 22s linear infinite; 
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+        }
+        .balloon::after { content: ''; position: absolute; bottom: -12px; left: 50%; width: 2px; height: 40px; background: rgba(0,0,0,0.1); }
+        @keyframes floatBalloon {
+            0% { transform: translateY(0) translateX(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(-140vh) translateX(120px) rotate(20deg); opacity: 0; }
+        }
+
+        /* Responsive Layout Overrides */
+        @media (max-width: 768px) {
+            #main-scene {
+                flex-direction: column; /* Stack vertically on mobile */
+                justify-content: flex-start;
+                padding-top: 60px;
+                overflow-y: auto;
+            }
+            #message-overlay {
+                width: 100%;
+                padding-left: 0;
+                text-align: center;
+                margin-bottom: 40px;
+            }
+            #cake-outer-wrapper {
+                width: 100%;
+                height: auto;
+                min-height: 300px;
+            }
+            #cake-container {
+                margin-bottom: 20px;
+                transform: scale(0.85); /* Slightly smaller cake for small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <div id="gift-container">
+        <div class="gift-box">🎁</div>
+        <div class="instruction">Tap to unlock your birthday magic ✨</div>
+    </div>
+
+    <div id="main-scene" style="display: none;">
+        <div id="message-overlay"></div>
+        
+        <div id="cake-outer-wrapper">
+            <div id="cake-container">
+                <div id="candle">
+                    <div class="flame"></div>
+                </div>
+                <div class="cake-layer layer-top" id="layer-3">
+                    <div class="icing"></div>
+                </div>
+                <div class="cake-layer layer-mid" id="layer-2">
+                    <div class="icing"></div>
+                </div>
+                <div class="cake-layer layer-bottom" id="layer-1">
+                    <div class="icing"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const giftContainer = document.getElementById('gift-container');
+        const mainScene = document.getElementById('main-scene');
+        const overlay = document.getElementById('message-overlay');
+
+        const messages = [
+            "A special day for my special person...",
+            "Happy Birthday! 🎂",
+            "Enjoy the sweet moments ✨",
+            "May your Heart is filled with love and magic...❤️",
+            "May your year be as bright as this candle🕯️",
+        ];
+
+        // Glitter Trail
+        window.addEventListener('mousemove', (e) => {
+            if (mainScene.style.display === 'flex') {
+                const glitter = document.createElement('div');
+                glitter.className = 'glitter';
+                glitter.style.left = e.clientX + 'px';
+                glitter.style.top = e.clientY + 'px';
+                document.body.appendChild(glitter);
+                setTimeout(() => glitter.remove(), 1000);
+            }
+        });
+
+        // Touch support for glitter trail
+        window.addEventListener('touchmove', (e) => {
+            if (mainScene.style.display === 'flex') {
+                const touch = e.touches[0];
+                const glitter = document.createElement('div');
+                glitter.className = 'glitter';
+                glitter.style.left = touch.clientX + 'px';
+                glitter.style.top = touch.clientY + 'px';
+                document.body.appendChild(glitter);
+                setTimeout(() => glitter.remove(), 1000);
+            }
+        });
+
+        function initBokeh() {
+            const container = document.getElementById('stars-container');
+            const starCount = window.innerWidth < 768 ? 25 : 45;
+            for (let i = 0; i < starCount; i++) {
+                const b = document.createElement('div');
+                b.className = 'bokeh';
+                const size = Math.random() * 50 + 20;
+                b.style.width = size + 'px'; b.style.height = size + 'px';
+                b.style.left = Math.random() * 100 + '%';
+                b.style.top = Math.random() * 100 + '%';
+                b.style.setProperty('--duration', (Math.random() * 6 + 5) + 's');
+                container.appendChild(b);
+            }
+        }
+
+        giftContainer.addEventListener('click', () => {
+            giftContainer.style.opacity = '0';
+            giftContainer.style.transform = 'scale(0.4)';
+            setTimeout(() => {
+                giftContainer.style.display = 'none';
+                mainScene.style.display = 'flex';
+                startCakeSequence();
+                startExtraMagic();
+            }, 600);
+        });
+
+        function startCakeSequence() {
+            const layers = [
+                document.getElementById('layer-1'),
+                document.getElementById('layer-2'),
+                document.getElementById('layer-3'),
+                document.getElementById('candle')
+            ];
+
+            layers.forEach((layer, index) => {
+                setTimeout(() => {
+                    layer.classList.add('visible');
+                    addSprinkles(layer);
+                    // Show message for each layer built
+                    if (index < messages.length) showNextWish(index);
+                }, index * 1200);
+            });
+
+            // Show remaining messages after cake is built
+            if (messages.length > 4) {
+                setTimeout(() => showNextWish(4), 4800);
+            }
+        }
+
+        function addSprinkles(layer) {
+            const colors = ['#FFD700', '#FF69B4', '#00BFFF', '#ADFF2F', '#FF4500', '#FFFFFF'];
+            const sprinkleCount = 20;
+            for (let i = 0; i < sprinkleCount; i++) {
+                const s = document.createElement('div');
+                s.className = 'sprinkle';
+                s.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                s.style.left = Math.random() * 90 + 5 + '%';
+                s.style.top = Math.random() * 60 + 20 + '%';
+                s.style.transform = `rotate(${Math.random() * 360}deg)`;
+                s.style.position = 'absolute';
+                s.style.width = '5px';
+                s.style.height = '10px';
+                s.style.borderRadius = '3px';
+                layer.appendChild(s);
+            }
+        }
+
+        function showNextWish(index) {
+            if (!messages[index]) return;
+            const card = document.createElement('div');
+            card.className = 'wish-card';
+            card.innerText = messages[index];
+            overlay.appendChild(card);
+            // Trigger animation
+            requestAnimationFrame(() => card.classList.add('active'));
+        }
+
+        function startExtraMagic() {
+            // Hearts
+            setInterval(() => spawnElement('moving-heart', ['❤️', '💖', '💗', '💕', '💝']), 700);
+            
+            // Music Notes
+            setInterval(() => spawnElement('music-note', ['🎵', '🎶', '✨']), 2500);
+
+            // Butterflies
+            const bflyCount = window.innerWidth < 768 ? 2 : 4;
+            for (let i = 0; i < bflyCount; i++) {
+                setTimeout(() => spawnButterfly(), i * 3000);
+            }
+            
+            // Balloons
+            setInterval(() => spawnBalloon(), 6000);
+        }
+
+        function spawnElement(className, symbols) {
+            const el = document.createElement('div');
+            el.className = className;
+            el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            el.style.left = Math.random() * 100 + '%';
+            el.style.setProperty('--d', (Math.random() * 6 + 10) + 's');
+            el.style.setProperty('--x', (Math.random() * 200 - 100) + 'px');
+            el.style.setProperty('--r', (Math.random() * 90 - 45) + 'deg');
+            el.style.fontSize = (Math.random() * 10 + 18) + 'px';
+            mainScene.appendChild(el);
+            setTimeout(() => el.remove(), 16000);
+        }
+
+        function spawnButterfly() {
+            const bf = document.createElement('div');
+            bf.className = 'butterfly';
+            bf.style.left = Math.random() * 80 + 10 + '%';
+            bf.style.top = Math.random() * 50 + 20 + '%';
+            mainScene.appendChild(bf);
+        }
+
+        function spawnBalloon() {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            const colors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff', '#bdb2ff', '#ffc6ff'];
+            b.style.background = colors[Math.floor(Math.random() * colors.length)];
+            b.style.left = Math.random() * 100 + '%';
+            mainScene.appendChild(b);
+            setTimeout(() => b.remove(), 22000);
+        }
+
+        initBokeh();
+        window.addEventListener('resize', () => {
+            // Adjust scene layout logic if needed on resize
+            if (mainScene.style.display === 'flex') {
+                // Potential dynamic logic for heavy resizing
+            }
+        });
+    </script>
+</body>
+</html>
